@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="https://github.com/E3TU/yesfetch/blob/master/screenshots/Screenshot%20from%202023-04-11%2023-55-06.png" />
+    <img src="https://github.com/E3TU/yesfetch/blob/master/screenshots/screenshot.png" />
 </p>
 
 <h1 align="center">Yesfetch</h1>
