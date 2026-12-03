@@ -46,63 +46,52 @@ infotext=$blue
 welcometext=$green
 reset='[0m'
 
+is_valid_color() {
+    case "$1" in
+        white|red|green|yellow|blue|cyan|purple)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+if ! is_valid_color "$infotextcolor"; then
+    echo "Invalid infotext color: $infotextcolor"
+    exit 1
+fi
+
+if ! is_valid_color "$welcometextcolor"; then
+    echo "Invalid welcome text color: $welcometextcolor"
+    exit 1
+fi
+
 #Infocolors
-if [ "$infotextcolor" = "white" ]; then
-  infotext=$white
-fi
-
-if [ "$infotextcolor" = "red" ]; then
-  infotext=$red
-fi
-
-if [ "$infotextcolor" = "green" ]; then
-  infotext=$green
-fi
-
-if [ "$infotextcolor" = "yellow" ]; then
-  infotext=$yellow
-fi
-
-if [ "$infotextcolor" = "blue" ]; then
-  infotext=$blue
-fi
-
-if [ "$infotextcolor" = "cyan" ]; then
-  infotext=$cyan
-fi
-
-if [ "$infotextcolor" = "purple" ]; then
-  infotext=$purple
-fi
+case "$infotextcolor" in
+  white)  infotext=$white ;;
+  red)    infotext=$red ;;
+  green)  infotext=$green ;;
+  yellow) infotext=$yellow ;;
+  blue)   infotext=$blue ;;
+  cyan)   infotext=$cyan ;;
+  purple) infotext=$purple ;;
+  "")     ;;
+  *)      infotext=$blue ;; # Default color
+esac
 
 #Welcometext colors
-if [ "$welcometextcolor" = "white" ]; then
-  welcometext=$white
-fi
-
-if [ "$welcometextcolor" = "red" ]; then
-  welcometext=$red
-fi
-
-if [ "$welcometextcolor" = "green" ]; then
-  welcometext=$green
-fi
-
-if [ "$welcometextcolor" = "yellow" ]; then
-  welcometext=$yellow
-fi
-
-if [ "$welcometextcolor" = "blue" ]; then
-  welcometext=$blue
-fi
-
-if [ "$welcometextcolor" = "cyan" ]; then
-  welcometext=$cyan
-fi
-
-if [ "$welcometextcolor" = "purple" ]; then
-  welcometext=$purple
-fi
+case "$welcometextcolor" in
+  white)  welcometext=$white ;;
+  red)    welcometext=$red ;;
+  green)  welcometext=$green ;;
+  yellow) welcometext=$yellow ;;
+  blue)   welcometext=$blue ;;
+  cyan)   welcometext=$cyan ;;
+  purple) welcometext=$purple ;;
+  "")     ;;
+  *)      welcometext=$green ;; # Default color
+esac
 
 #output
 printf '%s\n' "
@@ -116,7 +105,3 @@ printf '%s\n' "
   welcome to ${welcometext}${host}${reset}, ${welcometext}${USER}${reset}
 "
 
-if [ ! -z $color ]
-then
-  echo "You chose the color %s\n" "$color"
-fi
