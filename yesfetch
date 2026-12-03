@@ -19,7 +19,6 @@ de=$DESKTOP_SESSION;
 #up
 up=$(uptime -p | awk '{ print substr( $0, 4 ) }' | sed 's|[,]||g')
 
-
 #wm
   [ ! "$wm" ] && [ "$DISPLAY" ] && command -v xprop >/dev/null && {
     id=$(xprop -root -notype _NET_SUPPORTING_WM_CHECK)
@@ -31,6 +30,48 @@ up=$(uptime -p | awk '{ print substr( $0, 4 ) }' | sed 's|[,]||g')
 #kernel
 read -r _ _ version _ < /proc/version
 ke=${version%%-*}
+
+#packages
+
+# Count native packages
+get_native_package_count() {
+    if command -v pacman >/dev/null 2>&1; then
+        pacman -Qq | wc -l
+
+    elif command -v dpkg-query >/dev/null 2>&1; then
+        dpkg-query -W -f='${db:Status-Abbrev}\n' |
+            grep -c '^ii' || true
+
+    elif command -v rpm >/dev/null 2>&1; then
+        rpm -qa | wc -l
+
+    elif command -v apk >/dev/null 2>&1; then
+        apk info | wc -l
+
+    elif command -v xbps-query >/dev/null 2>&1; then
+        xbps-query -l | grep -c '^ii' || true
+
+    elif command -v portageq >/dev/null 2>&1; then
+        portageq list / | wc -l
+
+    else
+        echo "Unknown"
+    fi
+}
+
+# Count installed Flatpak applications
+get_flatpak_count() {
+    if command -v flatpak >/dev/null 2>&1; then
+        flatpak list --app --columns=application 2>/dev/null |
+            awk 'NF { count++ } END { print count+0 }'
+    else
+        echo 0
+    fi
+}
+
+# Get package counts
+native_packages=$(get_native_package_count)
+flatpak_packages=$(get_flatpak_count)
 
 #colors
 white='[37m'
@@ -46,25 +87,23 @@ infotext=$blue
 welcometext=$green
 reset='[0m'
 
-is_valid_color() {
-    case "$1" in
-        white|red|green|yellow|blue|cyan|purple)
-            return 0
-            ;;
-        *)
-            return 1
-            ;;
-    esac
-}
-
-if ! is_valid_color "$infotextcolor"; then
+# Validate color arguments
+if [[ -n "$infotextcolor" ]] && ! is_valid_color "$infotextcolor"; then
     echo "Invalid infotext color: $infotextcolor"
     exit 1
 fi
 
-if ! is_valid_color "$welcometextcolor"; then
+if [[ -n "$welcometextcolor" ]] && ! is_valid_color "$welcometextcolor"; then
     echo "Invalid welcome text color: $welcometextcolor"
     exit 1
+fi
+
+if [[ -n "$infotextcolor" ]]; then
+    infotext="${!infotextcolor}"
+fi
+
+if [[ -n "$welcometextcolor" ]]; then
+    welcometext="${!welcometextcolor}"
 fi
 
 #Infocolors
@@ -101,6 +140,8 @@ printf '%s\n' "
   ${infotext}wm${white} ~ ${wm}
   ${infotext}kr${white} ~ ${ke}
   ${infotext}up${white} ~ ${up}
+  ${infotext}pkgs${white} ~ ${native_packages}
+  ${infotext}flatpaks${white} ~ ${flatpak_packages}
 
   welcome to ${welcometext}${host}${reset}, ${welcometext}${USER}${reset}
 "
